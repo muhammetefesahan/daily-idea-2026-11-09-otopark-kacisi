@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
 <html lang="tr">
 <head>
   <meta charset="utf-8">
@@ -6,7 +7,67 @@
   <title>Otopark Kaçışı</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <style>
+:root {
+  --ink: #0d0709; --ink2: #1a0d10; --border: #3a1a1e; --cream: #fff1d2;
+  --gold: #ffcf3a; --red: #c8322b; --teal: #5fd7ff; --green: #5fcf7a; --orange: #ff8a3d;
+  --soft: #c9b9a0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); color: var(--cream); font-family: Rubik, system-ui, sans-serif; }
+header { padding: 22px 28px 6px; }
+h1 { margin: 0; font-size: 30px; font-weight: 800; color: var(--teal); }
+header p { margin: 6px 0 0; color: var(--soft); }
+main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; padding: 14px 28px 28px; align-items: start; }
+.sol, .sag { min-width: 0; }
+.kart { background: var(--ink2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+.kart h2 { margin: 0 0 12px; font-size: 18px; color: var(--gold); }
+.not { color: var(--soft); font-size: 13px; margin: 10px 0 0; }
+.not.ust { margin: -6px 0 10px; }
+
+button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 8px 12px; cursor: pointer; background: var(--ink); color: var(--cream); border: 1px solid var(--border); }
+button:hover { filter: brightness(1.15); }
+button.secili { background: var(--teal); color: var(--ink); border-color: var(--teal); }
+#sur { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+input, textarea { font: inherit; color: var(--cream); background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; width: 100%; min-width: 0; }
+textarea { font-family: ui-monospace, Menlo, monospace; font-size: 14px; line-height: 1.25; resize: vertical; }
+input:focus, textarea:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+input.hatali { border-color: var(--red); }
+input[type=checkbox] { width: auto; accent-color: var(--teal); }
+label { display: grid; gap: 4px; font-size: 13px; color: var(--soft); min-width: 0; }
+label.kutu { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--cream); }
+
+.firca { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.firca button { min-width: 44px; }
+#plan { width: 100%; height: auto; display: block; border-radius: 10px; touch-action: none; cursor: crosshair; background: #000; }
+.alt-satir { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.ornekler { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.sonuc { border-color: var(--teal); }
+.dev { font-size: 50px; font-weight: 800; line-height: 1.05; color: var(--teal); }
+.dev small { font-size: 18px; color: var(--cream); font-weight: 600; }
+.sonuc.kapali { border-color: var(--red); }
+.sonuc.kapali .dev { color: #ff6b5f; }
+.karsilastir { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.karsilastir div { background: var(--ink); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+.karsilastir b { display: block; font-size: 22px; font-weight: 800; }
+.karsilastir span { font-size: 12px; color: var(--soft); }
+.karsilastir .yasal b { color: var(--gold); } .karsilastir .serbest b { color: var(--teal); }
+.lejant { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--soft); margin-top: 12px; }
+.lejant b { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: 3px; }
+.uyari { background: #3a1210; border: 1px solid #8a2a22; color: #ff8f86; border-radius: 10px; padding: 9px 12px; font-size: 14px; margin-top: 12px; }
+
+@media (max-width: 960px) {
+  header { padding: 18px 16px 4px; }
+  main { grid-template-columns: minmax(0, 1fr); padding: 12px 16px 24px; }
+}
+@media (max-width: 520px) {
+  .firca button { min-width: 0; padding: 7px 9px; font-size: 14px; }
+  .dev { font-size: 40px; }
+}
+</style>
 </head>
 <body>
   <header>
@@ -57,6 +118,297 @@
     </section>
   </main>
 
-  <script type="module" src="app.mjs"></script>
+  <script type="module">
+// ---- core.mjs ----
+const __core = (() => {
+// Otopark Kaçışı: tek yön okları olan bir otoparkta çıkışa en kısa yasal yol.
+// Plan karakterlerle yazılıyor:
+//   #  duvar            .  çift yönlü yol      P  park etmiş araba (geçilmez)
+//   >  <  ^  v  tek yön (okun gösterdiği yöne)  A  benim arabam      C  çıkış
+
+const YONLER = { '>': [1, 0], '<': [-1, 0], '^': [0, -1], 'v': [0, 1] };
+const ADIMLAR = [[1, 0, '>'], [-1, 0, '<'], [0, -1, '^'], [0, 1, 'v']];
+const TERS = { '>': '<', '<': '>', '^': 'v', 'v': '^' };
+const GECILIR = c => c !== '#' && c !== 'P' && c !== undefined;
+
+function oku(metin) {
+  const satirlar = String(metin).replace(/\r/g, '').split('\n').filter(s => s.length);
+  const en = Math.max(0, ...satirlar.map(s => s.length));
+  const izgara = satirlar.map(s => [...s.padEnd(en, '#')].map(c => ('#.P><^vAC'.includes(c) ? c : '#')));
+  let arac = null; const cikislar = [];
+  izgara.forEach((r, y) => r.forEach((c, x) => {
+    if (c === 'A') { if (!arac) arac = { x, y }; else r[x] = '.'; }   // tek araba
+    if (c === 'C') cikislar.push({ x, y });
+  }));
+  return { izgara, en, boy: izgara.length, arac, cikislar };
+}
+const yaz = p => p.izgara.map(r => r.join('')).join('\n');
+
+// A'dan B'ye (yön m) geçmek yasal mı?
+// - Tek yönlü bir hücrede okun tersine gidemezsin (geri geri çıkamazsın).
+// - Tek yönlü bir hücreye okun tersi yönünde giremezsin.
+// - Yana dönmek serbest.
+function gecerMi(p, x, y, dx, dy, m, kurallar = true) {
+  const b = p.izgara[y + dy]?.[x + dx];
+  if (!GECILIR(b)) return false;
+  if (!kurallar) return true;
+  const a = p.izgara[y][x];
+  if (YONLER[a] && m === TERS[a]) return false;
+  if (YONLER[b] && m === TERS[b]) return false;
+  return true;
+}
+
+// En kısa yol (BFS). Her adım bir hücre.
+function enKisaYol(p, kurallar = true) {
+  if (!p.arac) return { durum: 'arac-yok' };
+  if (!p.cikislar.length) return { durum: 'cikis-yok' };
+  const anahtar = (x, y) => y * p.en + x;
+  const onceki = new Map([[anahtar(p.arac.x, p.arac.y), null]]);
+  const kuyruk = [p.arac];
+  let bulunan = null;
+  for (let i = 0; i < kuyruk.length; i++) {
+    const { x, y } = kuyruk[i];
+    if (p.izgara[y][x] === 'C') { bulunan = { x, y }; break; }
+    for (const [dx, dy, m] of ADIMLAR) {
+      if (!gecerMi(p, x, y, dx, dy, m, kurallar)) continue;
+      const k = anahtar(x + dx, y + dy);
+      if (onceki.has(k)) continue;
+      onceki.set(k, anahtar(x, y));
+      kuyruk.push({ x: x + dx, y: y + dy });
+    }
+  }
+  const gidilen = [...onceki.keys()].map(k => ({ x: k % p.en, y: Math.floor(k / p.en) }));
+  if (!bulunan) return { durum: 'kapali', gidilen };
+  const yol = [];
+  for (let k = anahtar(bulunan.x, bulunan.y); k !== null; k = onceki.get(k)) yol.unshift({ x: k % p.en, y: Math.floor(k / p.en) });
+  return { durum: 'tamam', yol, adim: yol.length - 1, donus: donusSayisi(yol), gidilen };
+}
+
+function donusSayisi(yol) {
+  let n = 0;
+  for (let i = 2; i < yol.length; i++) {
+    const a = [yol[i - 1].x - yol[i - 2].x, yol[i - 1].y - yol[i - 2].y], b = [yol[i].x - yol[i - 1].x, yol[i].y - yol[i - 1].y];
+    if (a[0] !== b[0] || a[1] !== b[1]) n++;
+  }
+  return n;
+}
+
+// Arabanın kurallara uyarak gidebildiği bütün hücreler (çıkışı bulunca durmadan)
+function ulasilabilir(p, kurallar = true) {
+  if (!p.arac) return [];
+  const k = (x, y) => y * p.en + x;
+  const gordum = new Set([k(p.arac.x, p.arac.y)]);
+  const kuyruk = [p.arac];
+  for (let i = 0; i < kuyruk.length; i++) {
+    const { x, y } = kuyruk[i];
+    for (const [dx, dy, m] of ADIMLAR) {
+      if (!gecerMi(p, x, y, dx, dy, m, kurallar) || gordum.has(k(x + dx, y + dy))) continue;
+      gordum.add(k(x + dx, y + dy)); kuyruk.push({ x: x + dx, y: y + dy });
+    }
+  }
+  return kuyruk;
+}
+
+// Arabanın gidebildiği ama oradan hiçbir çıkışa ulaşılamayan hücreler: "kapanlar"
+function kapanlar(p) {
+  if (!p.arac) return [];
+  const cikisaVarir = new Set();
+  // Tersine BFS: çıkışlardan geriye doğru, kurallara uyarak bu hücreye gelinebilen hücreler
+  const k = (x, y) => y * p.en + x;
+  const kuyruk = p.cikislar.map(c => ({ ...c }));
+  kuyruk.forEach(c => cikisaVarir.add(k(c.x, c.y)));
+  for (let i = 0; i < kuyruk.length; i++) {
+    const { x, y } = kuyruk[i];
+    for (const [dx, dy, m] of ADIMLAR) {
+      const ox = x - dx, oy = y - dy;                      // (ox,oy) -> (x,y), yön m
+      if (!GECILIR(p.izgara[oy]?.[ox]) || cikisaVarir.has(k(ox, oy))) continue;
+      if (!gecerMi(p, ox, oy, dx, dy, m)) continue;
+      cikisaVarir.add(k(ox, oy)); kuyruk.push({ x: ox, y: oy });
+    }
+  }
+  // Not: enKisaYol çıkışı bulunca durur; kapanları kaçırmamak için bütün ulaşılabilir hücrelere bakıyorum
+  return ulasilabilir(p).filter(h => !cikisaVarir.has(k(h.x, h.y)));
+}
+
+// Planı düzenle: bir hücreyi değiştir (araba tek kalsın)
+function boya(p, x, y, c) {
+  if (!p.izgara[y] || p.izgara[y][x] === undefined) return p;
+  const izgara = p.izgara.map(r => r.slice());
+  if (c === 'A') izgara.forEach(r => r.forEach((v, i) => { if (v === 'A') r[i] = '.'; }));
+  izgara[y][x] = c;
+  return oku(izgara.map(r => r.join('')).join('\n'));
+}
+
+// --- Uydurma örnekler ---
+const ORNEKLER = {
+  donus: { ad: 'Çıkış yanımda ama…', plan: [
+    '##############',
+    '#.<<<<<<<<<<A#',
+    '#vPPPPPPPPPP^#',
+    '#v.....PPPPP^#',
+    '#vPPPP.PPPPP^#',
+    '#>>>>>>>>>>>^C',
+    '##############',
+  ].join('\n') },
+  tuzak: { ad: 'Tuzak otopark', plan: [
+    '############',
+    '#A>>>>>>>v.#',
+    '#PPPPPPP#v##',
+    '#C.<<<<<<>.#',
+    '############',
+  ].join('\n') },
+  bos: { ad: 'Boş plan', plan: [
+    '############',
+    '#A.........#',
+    '#..........#',
+    '#..........#',
+    '#.........C#',
+    '############',
+  ].join('\n') },
+};
+
+return { GECILIR, ORNEKLER, YONLER, boya, donusSayisi, enKisaYol, gecerMi, kapanlar, oku, ulasilabilir, yaz };
+})();
+// ---- app.mjs ----
+const { YONLER, oku, yaz, enKisaYol, kapanlar, ulasilabilir, boya, ORNEKLER } = __core;
+
+const $ = id => document.getElementById(id);
+const ANAHTAR = 'otopark-kacisi-v1';
+let plan = oku(ORNEKLER.donus.plan);
+let firca = '>';
+let suruluyor = null;     // { yol, i }
+
+try { const m = localStorage.getItem(ANAHTAR); if (m && !new URLSearchParams(location.search).has('ornek')) { const p = oku(m); if (p.boy && p.en) plan = p; } } catch { /* yok */ }
+const istenen = new URLSearchParams(location.search).get('ornek');
+if (ORNEKLER[istenen]) plan = oku(ORNEKLER[istenen].plan);
+const kaydet = () => { try { localStorage.setItem(ANAHTAR, yaz(plan)); } catch { /* özel pencere */ } };
+
+// ---------- Fırça ve örnekler ----------
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { firca = b.dataset.c; fircaGoster(); });
+function fircaGoster() { document.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('secili', b.dataset.c === firca)); }
+$('ornekler').innerHTML = Object.entries(ORNEKLER).map(([k, o]) => `<button type="button" data-ornek="${k}">${o.ad}</button>`).join('');
+document.querySelectorAll('[data-ornek]').forEach(b => b.onclick = () => { plan = oku(ORNEKLER[b.dataset.ornek].plan); suruluyor = null; kaydet(); hepsi(); });
+
+// ---------- Boyut ----------
+function boyutYaz() { $('en').value = plan.en; $('boy').value = plan.boy; }
+function boyutDegis() {
+  const en = Math.round(+$('en').value), boy = Math.round(+$('boy').value);
+  const iyiEn = en >= 4 && en <= 30, iyiBoy = boy >= 3 && boy <= 20;
+  $('en').classList.toggle('hatali', !iyiEn); $('boy').classList.toggle('hatali', !iyiBoy);
+  if (!iyiEn || !iyiBoy) return;
+  const satirlar = Array.from({ length: boy }, (_, y) => Array.from({ length: en }, (_, x) => {
+    const c = plan.izgara[y]?.[x];
+    if (y === 0 || x === 0 || y === boy - 1 || x === en - 1) return c && c !== '.' ? c : '#';
+    return c ?? '.';
+  }).join(''));
+  plan = oku(satirlar.join('\n')); suruluyor = null; kaydet(); hepsi(false);
+}
+$('en').onchange = boyutDegis; $('boy').onchange = boyutDegis;
+
+// ---------- Çizim ----------
+const tuval = $('plan');
+let H = 40;
+function ciz() {
+  H = Math.max(20, Math.min(56, Math.floor(1000 / plan.en)));
+  tuval.width = plan.en * H; tuval.height = plan.boy * H;
+  const g = tuval.getContext('2d');
+  const sonuc = enKisaYol(plan), serbest = enKisaYol(plan, false);
+  const kapan = new Set(kapanlar(plan).map(h => `${h.x},${h.y}`));
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  plan.izgara.forEach((r, y) => r.forEach((c, x) => {
+    const px = x * H, py = y * H;
+    g.fillStyle = c === '#' ? '#6b4a3e' : kapan.has(`${x},${y}`) ? '#4a1714' : '#3b3a3f';
+    g.fillRect(px, py, H, H);
+    if (c === '#') { g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(px + 2, py + H / 2 - 1, H - 4, 2); g.fillRect(px + H / 2 - 1, py + 2, 2, H / 2 - 3); }
+    if (c !== '#') { g.strokeStyle = 'rgba(255,241,210,0.12)'; g.lineWidth = 1; g.strokeRect(px + 0.5, py + 0.5, H - 1, H - 1); }
+    if (YONLER[c]) {
+      const [dx, dy] = YONLER[c], cx = px + H / 2, cy = py + H / 2, s = H * 0.26;
+      g.fillStyle = 'rgba(255,207,58,0.85)';
+      g.beginPath();
+      g.moveTo(cx + dx * s, cy + dy * s);
+      g.lineTo(cx - dx * s * 0.6 - dy * s * 0.75, cy - dy * s * 0.6 + dx * s * 0.75);
+      g.lineTo(cx - dx * s * 0.6 + dy * s * 0.75, cy - dy * s * 0.6 - dx * s * 0.75);
+      g.closePath(); g.fill();
+    }
+    if (c === 'P') { g.font = `${H * 0.62}px sans-serif`; g.fillText('🚗', px + H / 2, py + H / 2 + 1); }
+    if (c === 'C') { g.fillStyle = '#5fcf7a'; g.fillRect(px + 3, py + 3, H - 6, H - 6); g.font = `${H * 0.55}px sans-serif`; g.fillText('🚪', px + H / 2, py + H / 2 + 1); }
+  }));
+  const merkez = h => [h.x * H + H / 2, h.y * H + H / 2];
+  const yolCiz = (yol, renk, kesik, kalin) => {
+    g.strokeStyle = renk; g.lineWidth = kalin; g.setLineDash(kesik ? [6, 6] : []); g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); yol.forEach((h, i) => { const [a, b] = merkez(h); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); g.stroke(); g.setLineDash([]);
+  };
+  if ($('kuralsiz').checked && serbest.durum === 'tamam') yolCiz(serbest.yol, 'rgba(95,215,255,0.85)', true, 3);
+  if (sonuc.durum === 'tamam') yolCiz(sonuc.yol, '#ffcf3a', false, 5);
+  // Araba
+  const konum = suruluyor ? suruluyor.yol[Math.min(suruluyor.i, suruluyor.yol.length - 1)] : plan.arac;
+  if (konum) { g.fillStyle = '#fff1d2'; g.beginPath(); g.arc(konum.x * H + H / 2, konum.y * H + H / 2, H * 0.42, 0, 7); g.fill(); g.font = `${H * 0.62}px sans-serif`; g.fillText('🚙', konum.x * H + H / 2, konum.y * H + H / 2 + 1); }
+  sonucYaz(sonuc, serbest, kapan.size);
+}
+
+function sonucYaz(s, z, kapanSay) {
+  const k = $('sonuc');
+  k.classList.toggle('kapali', s.durum === 'kapali');
+  if (s.durum === 'arac-yok') { k.innerHTML = '<h2>Sonuç</h2><p>Önce 🚙 fırçasıyla arabamı koymalıyım.</p>'; return; }
+  if (s.durum === 'cikis-yok') { k.innerHTML = '<h2>Sonuç</h2><p>Önce 🚪 fırçasıyla bir çıkış koymalıyım.</p>'; return; }
+  const lejant = `<div class="lejant"><span><b style="background:#ffcf3a"></b>yasal yol</span><span><b style="background:#5fd7ff"></b>kurallar olmasa</span><span><b style="background:#8a2a22;height:10px;width:10px"></b>kapan</span></div>`;
+  if (s.durum === 'kapali') {
+    k.innerHTML = `<h2>Sonuç</h2><div class="dev">Kapana kısıldın!</div>
+      <p>Kurallara uyarak gidebildiğim ${s.gidilen.length} hücrenin hiçbirinden çıkışa yol yok.${z.durum === 'tamam' ? ` Kurallar olmasa ${z.adim} adımda çıkardım.` : ' Kurallar olmasa da çıkış kapalı.'}</p>
+      <div class="uyari">Tek yönlerden birini çevirmeli ya da bir park yerini açmalıyım. Kaçış odası gerçekten otoparkmış. 🔒</div>${lejant}`;
+    return;
+  }
+  const kat = z.adim > 0 ? s.adim / z.adim : 1;
+  k.innerHTML = `<h2>Sonuç</h2><div class="dev">${s.adim} <small>adımda çıkıştayım</small></div>
+    <div class="karsilastir"><div class="yasal"><b>${s.adim} adım · ${s.donus} dönüş</b><span>kurallara uyarak</span></div>
+    <div class="serbest"><b>${z.adim} adım</b><span>tek yönler olmasa</span></div></div>
+    <p>${kat > 1.01 ? `Tek yönler yolumu <b>${kat.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} kat</b> uzatıyor.` : 'Tek yönler yolumu uzatmıyor.'}</p>
+    ${kapanSay ? `<div class="uyari">Dikkat: kırmızı ${kapanSay} hücreye girersem oradan bir daha çıkışa ulaşamam.</div>` : ''}${lejant}`;
+}
+
+function metinYaz() { $('metin').value = yaz(plan); $('metinNot').textContent = ''; }
+$('metin').oninput = () => {
+  const p = oku($('metin').value);
+  if (!p.boy || p.en < 2 || p.en > 40 || p.boy > 30) { $('metinNot').textContent = 'Bu metni plan olarak okuyamadım (en fazla 40 × 30).'; return; }
+  plan = p; suruluyor = null; kaydet(); boyutYaz(); ciz();
+  $('metinNot').textContent = `Okundu: ${p.en} × ${p.boy}.`;
+};
+
+// ---------- Boyama ----------
+let boyuyor = false;
+function hucre(e) {
+  const r = tuval.getBoundingClientRect();
+  return { x: Math.floor((e.clientX - r.left) / r.width * plan.en), y: Math.floor((e.clientY - r.top) / r.height * plan.boy) };
+}
+function boyaHucre(e) {
+  const { x, y } = hucre(e);
+  if (plan.izgara[y]?.[x] === undefined || plan.izgara[y][x] === firca) return;
+  plan = boya(plan, x, y, firca); suruluyor = null; kaydet(); ciz(); metinYaz();
+}
+tuval.addEventListener('pointerdown', e => { boyuyor = true; tuval.setPointerCapture(e.pointerId); boyaHucre(e); });
+tuval.addEventListener('pointermove', e => { if (boyuyor && firca !== 'A') boyaHucre(e); });
+const bitir = () => { boyuyor = false; };
+tuval.addEventListener('pointerup', bitir); tuval.addEventListener('pointercancel', bitir);
+$('kuralsiz').onchange = ciz;
+
+// ---------- Sür ----------
+$('sur').onclick = () => {
+  const s = enKisaYol(plan);
+  const yol = s.durum === 'tamam' ? s.yol : ulasilabilir(plan);
+  if (!yol.length) return;
+  suruluyor = { yol, i: 0 };
+  const adim = () => {
+    if (!suruluyor) return;
+    ciz();
+    if (suruluyor.i >= suruluyor.yol.length - 1) { setTimeout(() => { suruluyor = null; ciz(); }, 900); return; }
+    suruluyor.i++; setTimeout(adim, 140);
+  };
+  adim();
+};
+
+function hepsi(metin = true) { boyutYaz(); ciz(); if (metin) metinYaz(); else metinYaz(); }
+fircaGoster();
+hepsi();
+</script>
 </body>
 </html>

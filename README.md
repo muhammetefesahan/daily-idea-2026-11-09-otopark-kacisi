@@ -8,7 +8,7 @@ Aklıma bu geldi: Bugün Reddit'te "The real escape room was the parking lot all
 
 ## Ben nasıl kullanıyorum?
 
-1. Ben bu klasörde `python3 -m http.server 8000` çalıştırıyorum. Sonra `http://localhost:8000` açıyorum.
+1. Ben `index.html` dosyasına çift tıklıyorum; sayfa tarayıcıda açılıyor, sunucu gerekmiyor.
 2. Ben üstteki fırçalardan birini seçiyorum: **Yol**, **Duvar**, **🚗 Park** (park etmiş araba), **→ ← ↑ ↓** (tek yön), **🚙 Ben** (benim arabam), **🚪 Çıkış**.
 3. Ben plandaki hücrelere tıklıyorum ya da parmağımı/faremi üstlerinde sürüklüyorum.
 4. Ben **sarı çizgide** kurallara uyarak gideceğim en kısa yolu, **mavi kesik çizgide** kurallar olmasa gideceğim yolu görüyorum.
@@ -20,6 +20,7 @@ Ben "Hazır otoparklar" ile hemen deneyebiliyorum. **Hazır otoparklar uydurma.*
 
 ## Ben içeride ne yaptım?
 
+- **Tek dosya:** `index.html` her şeyin içine gömülü olduğu tek bir dosya, çift tıklayınca açılsın diye (tarayıcılar dosyadan açılan sayfada ayrı JavaScript modül dosyasını yüklemiyor). Sayfanın iskeleti `sayfa.html`'de, stiller `style.css`'te, kod `core.mjs` ve `app.mjs`'te; `node yap.mjs` bunları birleştirip `index.html`'i üretiyor. Kaynaklardan birini değiştirirsem `node yap.mjs`'i yeniden çalıştırıyorum.
 **Plan bir ızgara.** Her hücre bir karakter: `#` duvar, `.` yol, `P` park etmiş araba, `> < ^ v` tek yön, `A` benim arabam, `C` çıkış. Planı metin olarak da bu yüzden saklayabiliyorum.
 
 **Tek yön kuralları.** İki kural koydum:
